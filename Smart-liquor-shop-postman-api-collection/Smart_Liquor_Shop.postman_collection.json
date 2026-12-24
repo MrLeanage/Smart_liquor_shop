@@ -1,0 +1,103 @@
+{
+  "info": {
+    "_postman_id": "82c85f96-76b1-4ba1-9ecd-ef424915949d",
+    "name": "Smart_Liquor_Shop",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "14450563",
+    "_collection_link": "https://go.postman.co/collection/14450563-82c85f96-76b1-4ba1-9ecd-ef424915949d?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "getBill",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://192.168.1.9:5000/api/bills/81",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "1",
+            "9"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "bills",
+            "81"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "validate",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"billNo\": 81,\r\n  \"tagId\": \"763784\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://192.168.1.9:5000/api/bills/scan/validate",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "1",
+            "9"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "bills",
+            "scan",
+            "validate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "assign",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"billNo\": \"81\",\r\n  \"tagId\": \"873173\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://192.168.1.9:5000/api/bills/scan/assign",
+          "protocol": "http",
+          "host": [
+            "192",
+            "168",
+            "1",
+            "9"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "bills",
+            "scan",
+            "assign"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

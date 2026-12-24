@@ -1,0 +1,13 @@
+# --- Networking & API ---
+requests
+
+# --- UI & Image Handling ---
+pillow
+
+# --- Computer Vision & AI ---
+ultralytics
+opencv-python
+
+# --- Camera Interface (Raspberry Pi specific) ---
+# Note: picamera2 is usually pre-installed on Raspberry Pi OS, 
+# but it's good to have it documented.
