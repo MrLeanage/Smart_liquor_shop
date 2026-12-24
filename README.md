@@ -6,6 +6,10 @@
 
 JavaFX desktop point-of-sale and retail management application for liquor-shop operations.
 
+## Project Purpose
+
+Help liquor retailers manage day-to-day point-of-sale operations, inventory, purchasing, suppliers, bottle-cap records and reporting in a single desktop application, reducing fragmented manual record keeping.
+
 ## Modules
 
 | Module | Source evidence |
