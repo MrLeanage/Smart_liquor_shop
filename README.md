@@ -26,27 +26,87 @@ The POS component supports retail staff with billing, product and stock manageme
 
 ## Architecture
 
+The JavaFX POS uses JDBC directly. The Python verification client uses REST APIs exposed by Flask. Both sides depend on the same logical MySQL sales and tag records; there is no direct POS-to-Flask API call in the inspected billing and tag-registration code.
+
 ```mermaid
-flowchart LR
-  STAFF[Retail staff] --> POS[JavaFX POS]
-  POS --> DB
-  U[Customer or operator] --> C[Tkinter client]
-  CAM[Camera] --> CV[OpenCV and YOLO11n]
-  CV --> C
-  SC[Barcode input] --> C
-  C -->|REST JSON| API[Flask bill and scan APIs]
-  API --> DB[(MySQL)]
-  C --> LCD[LCD status]
-  C --> GPIO[GPIO relay and gate]
+flowchart TD
+  Staff[Cashier or inventory staff] --> POS[JavaFX POS]
+  subgraph Retail["Retail management"]
+    POS --> Billing[BillingServices]
+    POS --> Tags[BottleCapRegisterServices]
+  end
+  subgraph Data["Shared MySQL database"]
+    Bills[(bill and salesitem)]
+    Registry[(tag_register and bottlecap)]
+    Assigned[(salesItemTagRegister)]
+  end
+  Billing -->|JDBC: create bills and sales items| Bills
+  Billing -->|JDBC: initialize registry| Assigned
+  Tags -->|JDBC: register product tags and allocation| Registry
+  Customer[Customer or operator] --> Client[Python verification client]
+  Camera --> Vision[OpenCV and YOLO11n]
+  Vision --> Client
+  Scanner[Barcode input] --> Client
+  Client -->|REST: bill lookup and scan requests| API[Flask backend]
+  API -->|Read bills and update item unlock status| Bills
+  API -->|Validate tags and update allocation| Registry
+  API -->|Record assigned tags and count progress| Assigned
+  API -->|JSON: verification progress| Client
+  Client --> LCD[LCD status]
+  Client --> Relay[GPIO relay and gate]
 ```
+
+## End-to-end interaction sequence
+
+```mermaid
+sequenceDiagram
+  actor Staff as Retail staff
+  participant POS as JavaFX POS
+  participant DB as Shared MySQL
+  actor User as Customer or operator
+  participant VC as Verification client
+  participant API as Flask backend
+  participant CV as Camera and YOLO
+  participant HW as GPIO and LCD
+  Staff->>POS: Register bottle-cap tags against products
+  POS->>DB: Store tag registration and allocation
+  Staff->>POS: Create purchase bill
+  POS->>DB: Insert bill and sales items
+  POS-->>Staff: Return bill number
+  User->>VC: Enter purchase bill number
+  VC->>API: GET /api/bills/{bill_no}
+  API->>DB: Read bill, sales items and assigned-tag counts
+  DB-->>API: Purchase and verification records
+  API-->>VC: Bill details and progress
+  loop Item verification
+    CV-->>VC: Bottle detection result
+    User->>VC: Scan bottle-cap tag
+    VC->>API: POST /api/bills/scan/validate
+    API->>DB: Check tag and matching purchased product
+    API-->>VC: Validation result
+    opt Valid tag and assignment requested
+      VC->>API: POST /api/bills/scan/assign
+      API->>DB: Transactional assignment and allocation update
+      API-->>VC: Assignment result
+      VC->>API: Refresh bill details
+      API->>DB: Read updated verification counts
+      API-->>VC: Updated progress
+    end
+  end
+  opt Client reports all purchased items processed
+    VC->>HW: Request gate activation and status display
+  end
+```
+
+The sequence describes the intended interaction from source inspection, not a validated hardware or security workflow. POS bill clearance (Bclearance) and item unlock status are distinct; the inspected scan service does not automatically mark the POS bill as Claimed. No automatic POS notification or real-time synchronization channel is established.
 
 ## Verification workflow
 
-1. Retrieve a purchase bill and display item status.
-2. Start the camera-assisted verification session and scan a bottle-cap tag.
-3. Validate tag availability and product association with the bill.
-4. Assign the tag in the backend and update item completion and allocation records.
-5. Refresh the bill; the client requests gate activation when all items are reported processed.
+1. Retail staff register product tags and create the purchase bill in the POS.
+2. The verification client retrieves the bill through Flask using the bill number.
+3. Camera-assisted verification and tag scanning support item processing.
+4. Flask validates the tag against the purchase records and records assignments, updating item completion and allocation.
+5. The client refreshes the bill and requests gate activation when all items are reported processed.
 
 The vision component detects bottles, not unique product identities. The current UI interlock and gate workflow require independent safety and security validation.
 
